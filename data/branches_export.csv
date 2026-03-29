@@ -1,0 +1,4 @@
+BranchCode,BranchName,Location,Manager,ContactNumber,Email,AccountCount,TotalBalance,TotalTransactions,Status
+JNB,Johannesburg Branch,Corporate Head Office - 123 Main Street Building A,Head Manager,+27-11-555-0001,jnb@banking.co.za,2,14500.00,4,ACTIVE
+CPT,Cape Town Branch,Western Region Office - 45 Station Road,Regional Manager,+27-21-555-0002,cpt@banking.co.za,1,5000.00,2,ACTIVE
+DBN,Durban Branch,Coastal Region Office - 78 Beachfront Avenue,Branch Manager,+27-31-555-0003,dbn@banking.co.za,0,0.00,0,ACTIVE

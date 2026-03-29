@@ -1,0 +1,9 @@
+# Multi-Branch Banking System Configuration
+# Created: Sun Mar 29 22:21:36 2026
+
+SYSTEM_NAME=Standard Bank Multi-Branch System
+VERSION=1.0
+DATABASE_DIR=./data
+BACKUP_DIR=./backups
+MAX_LOGIN_ATTEMPTS=3
+SESSION_TIMEOUT=3600

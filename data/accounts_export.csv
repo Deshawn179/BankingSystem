@@ -1,0 +1,5 @@
+AccountNumber,CustomerName,SAID,AccountType,Balance,Branch,InterestRate,Status,CreatedDate
+ACC001,John Smith,9005134625089,Savings,4500.00,JNB,5.0,ACTIVE,27/03/2026
+ACC002,Mary Johnson,8704215432107,Cheque,5000.00,CPT,0.0,ACTIVE,27/03/2026
+ACC003,Robert Williams,7506127634098,FixedDeposit,10000.00,JNB,8.0,ACTIVE,27/03/2026
+ACC004,Alex Thompson,0609156234087,Student,1500.00,JNB,2.0,ACTIVE,27/03/2026

@@ -1,0 +1,257 @@
+MULTI-BRANCH BANKING MANAGEMENT SYSTEM
+BUG & FIX TEST REPORT
+Student no: 402502038
+Course: Programming 621
+Date: 29 March 2026
+
+
+1) SUMMARY
+
+This report documents the major bugs I encountered while building and testing my C++ console-based banking system, and how I fixed each one. I tested each fix immediately after implementation and then re-tested again after restart/recompile to confirm persistence and no regression.
+
+The testing covered:
+- Teller authentication and account lock states
+- Customer PIN login and transaction security
+- Account creation and branch-linked operations
+- Transaction history and reporting
+- Branch-level reporting and analytics
+- Data persistence across restarts/recompile
+
+
+
+2) TEST ENVIRONMENT
+
+- Language: C++17
+- Compiler: g++ (MSYS2 UCRT64)
+- OS: Windows
+- Build command used:
+  g++ -o BankingSystem main.cpp -std=c++17
+- Data files used:
+  data/customers.dat
+  data/transactions.dat
+  data/tellers.dat
+  data/branches.dat
+  data/system_config.txt
+- CSV mirrors used for manual verification/debugging:
+  *.dat.csv files in /data
+
+
+
+3) BUG LOG (ISSUES FOUND + FIXES APPLIED)
+
+
+[Bug 01] Valid whole numbers rejected during amount validation
+Issue observed:
+- Amounts like 5000 were being rejected as invalid.
+Root cause:
+- Validation logic used string conversion formatting, which introduced false decimal precision checks.
+Fix applied:
+- Replaced string-based decimal check with numeric rounding/absolute difference validation.
+Verification:
+- Deposits/withdrawals with 5000 and other whole numbers passed.
+- Invalid negative/zero values still failed correctly.
+
+
+[Bug 02] Accounts disappeared after restart
+Issue observed:
+- Newly created accounts could not be found after restarting the app.
+Root cause:
+- Accounts were in memory only and not fully reloaded into runtime objects.
+Fix applied:
+- Implemented account loading at start up from persisted files.
+- Added account number continuation logic so numbering does not reset.
+Verification:
+- Created accounts, exited app, restarted app, and confirmed account lookup works.
+
+
+[Bug 03] Legacy account numbers not resolving consistently (example: ACC003)
+Issue observed:
+- Some legacy accounts were not found depending on number format.
+Root cause:
+- Mixed old/new account formats existed in data sources and were not normalized consistently.
+Fix applied:
+- Added legacy import support and account type normalization.
+- Added modern-to-legacy account number fallback matching.
+Verification:
+- Both modern and legacy formatted account references resolved correctly.
+
+
+[Bug 04] Customer PIN failures after loading persisted accounts
+Issue observed:
+- Loaded accounts sometimes failed PIN verification unexpectedly.
+Root cause:
+- Missing/legacy PIN hash cases were not handled gracefully.
+Fix applied:
+- Added restore logic for persisted PIN hash.
+- Added legacy recovery path where first valid PIN entry binds hash when hash is empty.
+Verification:
+- Existing accounts could authenticate correctly after restart.
+
+
+[Bug 05] Fixed Deposit withdrawal logic allowed incorrect behaviour
+Issue observed:
+- Withdrawal behaviour for locked fixed deposit accounts was incorrect.
+Root cause:
+- Lock enforcement and early withdrawal flow were not separated properly.
+Fix applied:
+- Enforced maturity lock exception with explicit maturity date messaging.
+- Added explicit approval flag for controlled early withdrawal flow.
+Verification:
+- Locked FD withdrawal blocked with correct message.
+- Approved early path behaved according to business rule.
+
+
+[Bug 06] Teller management changes not persisting (password/block/delete)
+Issue observed:
+- CTO changes to tellers were lost after restart in earlier iterations.
+Root cause:
+- Teller persistence did not include all required fields/state.
+Fix applied:
+- Extended teller persistence fields (password, active/locked state, failed attempts, etc.).
+- Ensured all admin teller actions trigger immediate persist.
+Verification:
+- Changed password, blocked/unblocked, deleted teller, restarted app, and confirmed state was retained.
+
+
+[Bug 07] Transactions shown in daily report but missing in customer statement
+Issue observed:
+- A transaction appeared in global report but not in account statement.
+Root cause:
+- During load, account matching could attach transactions to wrong account variant in mixed legacy/modern IDs.
+Fix applied:
+- Updated loader to perform exact account match first, then legacy fallback only if exact match fails.
+Verification:
+- Statement and daily report matched for the same account.
+
+
+[Bug 08] Transfer entries incomplete after restart
+Issue observed:
+- Source transfer appeared, but destination side did not always persist in full history.
+Root cause:
+- Only one side was guaranteed in global persisted transaction list.
+Fix applied:
+- Persisted both source Transfer and destination Transfer Received entries.
+Verification:
+- After restart, both accounts retained corresponding transfer entries.
+
+
+[Bug 09] Branch performance report showing zero accounts/balances
+Issue observed:
+- Branch report displayed 0 accounts and 0 balance despite real account data.
+Root cause:
+- Branch counters were runtime-only and not rebuilt from loaded account/transaction data.
+Fix applied:
+- Added branch statistics rebuild at initialization from persisted accounts + transactions.
+Verification:
+- Branch totals aligned with customer balances and transaction activity after restart.
+
+
+[Bug 10] Customer self-service menu existed but was placeholder only
+Issue observed:
+- Customer login succeeded but no real operations were available.
+Root cause:
+- Placeholder function was not yet implemented.
+Fix applied:
+- Implemented full customer self-service operations:
+  - View balance
+  - View statement
+  - Deposit
+  - Withdraw
+  - Transfer
+  - Change PIN
+  - View recent transactions
+  - Logout
+Verification:
+- End-to-end customer flows passed using account+PIN login.
+
+
+[Bug 11] Required 3-attempt lockout needed temporary behaviour and clearer user message
+Issue observed:
+- Lock behaviour/message needed assignment-compliant wording and temporary lock handling.
+Root cause:
+- Lock state was not time-based originally.
+Fix applied:
+- Implemented timed lockout window after 3 failed PIN attempts.
+- Added customer-facing message to see teller for reset or use ATM/mobile app/online banking after lockout.
+Verification:
+- 3 wrong attempts caused lock.
+- Correct message displayed.
+- Account auto-unlocked after timeout window.
+
+
+[Bug 12] Teller branch access restriction gaps
+Issue observed:
+- Some teller operations could target accounts outside teller branch.
+Root cause:
+- Branch context was tracked but not enforced in all lookup/transaction/report paths.
+Fix applied:
+- Added teller branch enforcement checks in account access, transactions, and teller-scoped reports.
+Verification:
+- Cross-branch access attempts blocked.
+- Teller reports scoped correctly to teller branch context.
+
+
+[Bug 13] Requirement asks for binary persistence in .dat files
+Issue observed:
+- Persistence path was mainly CSV-oriented in earlier phases.
+Root cause:
+- Binary layer not fully implemented initially.
+Fix applied:
+- Implemented true binary serialization/deserialization for:
+  - customers.dat
+  - transactions.dat
+  - tellers.dat
+  - branches.dat
+- Kept CSV mirrors for manual inspection and backward compatibility.
+Verification:
+- Data loaded from binary on start up with fallback strategy.
+- Data survived restarts and recompiles.
+
+
+============================================================
+4) SECURITY/ACCESS TEST NOTES
+============================================================
+- Teller lock states tested for invalid password attempts and admin block action.
+- CTO-locked teller message customized to communicate CTO action and branch manager escalation.
+- Customer PIN is stored in hashed/encrypted form (not plain text).
+- PIN changes validated and persisted.
+
+
+============================================================
+5) PERSISTENCE & RECOMPILE CONFIRMATION
+============================================================
+Confirmed behaviour:
+- Recompiling the executable does not erase historical data.
+- History is only lost if files inside /data are manually deleted or corrupted.
+- All critical entities persist and restore:
+  - Customers
+  - Transactions
+  - Tellers
+  - Branches
+
+
+============================================================
+6) FINAL VALIDATION CHECKLIST (PASSED)
+============================================================
+[PASS] Teller authentication
+[PASS] Customer PIN authentication
+[PASS] 3-attempt customer PIN lockout
+[PASS] Timed temporary lockout handling
+[PASS] Account registration validation (ID/contact/email/account type/min balance)
+[PASS] Deposit/withdraw/transfer
+[PASS] Account statements and transaction history
+[PASS] Daily transaction report
+[PASS] Customer summary report
+[PASS] Branch performance report
+[PASS] Branch comparison
+[PASS] Backup generation
+[PASS] Binary persistence for 4 required .dat files
+[PASS] Data retention after restart/recompile
+
+
+============================================================
+7) CONCLUSION
+============================================================
+After iterative debugging and regression testing, the system is now stable and aligned for core functional, security, branch, reporting, and persistence requirements. The key issues encountered during development were resolved with verified fixes, and final tests indicate consistent behaviour across restart/recompile cycles.
+
+

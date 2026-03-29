@@ -1,0 +1,4 @@
+BranchCode,BranchName,Location,Manager,TotalAccounts,TotalBalance,TotalTransactions,AverageBalance
+JNB,Johannesburg Main,Sandton, Johannesburg,Mr. Smith,6,37746.00,4,6291.00
+CPT,Cape Town Branch,City Center, Cape Town,Ms. Johnson,3,17500.00,3,5833.33
+DBN,Durban Market,Point, Durban,Mr. Dlamini,2,14000.00,11,7000.00

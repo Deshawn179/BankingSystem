@@ -1,0 +1,4 @@
+TellerID,FullName,BranchCode,Password,LastLogin,JoinDate,IsLocked,IsActive,FailedAttempts
+T001,Layla Ngwenya,JNB,Deshawn179$,29/03/2026 21:27:44,29/03/2026 16:22:34,No,Yes,0
+T002,Carol Davis,CPT,CarolPass789,29/03/2026 20:36:28,29/03/2026 16:22:34,No,Yes,0
+T003,David Miller,DBN,DavidPass101,29/03/2026 19:56:05,29/03/2026 16:22:34,No,Yes,0
